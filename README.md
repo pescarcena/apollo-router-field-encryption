@@ -283,7 +283,7 @@ spec:
 
 ### 2. Configuración en Apollo Router (`router.yaml` / `values.yaml`)
 
-En Apollo Router (Enterprise), el coprocesador se declara de forma nativa en la configuración YAML, **sin necesidad de agregar código en `configmap-rhai.yaml`**:
+En Apollo Router (Enterprise), el coprocesador se declara de forma nativa en la configuración YAML, **sin scripts Rhai** (Rhai no puede hacer llamadas HTTP, por eso este repo no usa ninguno):
 
 ```yaml
 coprocessor:
@@ -464,3 +464,7 @@ Accede a `http://localhost:3000` (credenciales `admin` / `admin`):
 3. **Redis Cache Performance**:
    - Clientes conectados, memoria utilizada, comandos por segundo y hits/misses.
 
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia [MIT](LICENSE).

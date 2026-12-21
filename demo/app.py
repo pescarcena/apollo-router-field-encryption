@@ -38,7 +38,10 @@ def load_public_key():
 
 
 def get_auth_token(username, password):
-    """Obtain JWT token from Keycloak via ROPC flow (simulates B2C)."""
+    """Obtain JWT token from Keycloak via ROPC flow (simulates B2C).
+
+    Returns (token, error, provider) so the UI shows the identity provider actually used.
+    """
     # Try Keycloak first
     try:
         resp = requests.post(TOKEN_ENDPOINT, data={
@@ -50,7 +53,7 @@ def get_auth_token(username, password):
         }, timeout=5)
         if resp.status_code == 200:
             data = resp.json()
-            return data.get("access_token"), None
+            return data.get("access_token"), None, "Keycloak B2C"
     except Exception:
         pass
 
@@ -62,11 +65,11 @@ def get_auth_token(username, password):
         }, timeout=5)
         if resp.status_code == 200:
             data = resp.json()
-            return data.get("access_token"), None
+            return data.get("access_token"), None, "Mock Auth"
     except Exception as e:
-        return None, str(e)
+        return None, str(e), None
 
-    return None, "Authentication failed with all providers"
+    return None, "Authentication failed with all providers", None
 
 
 def decode_jwt_unsafe(token):
@@ -347,7 +350,7 @@ def login():
     password = body.get("password", "Demo2024!")
 
     t0 = time.time()
-    token, error = get_auth_token(username, password)
+    token, error, provider = get_auth_token(username, password)
     elapsed = round((time.time() - t0) * 1000, 2)
 
     if error:
@@ -358,7 +361,7 @@ def login():
         "access_token": token,
         "decoded": decoded,
         "elapsed_ms": elapsed,
-        "provider": "Keycloak B2C" if "keycloak" in (TOKEN_ENDPOINT or "").lower() else "Mock Auth"
+        "provider": provider
     })
 
 
