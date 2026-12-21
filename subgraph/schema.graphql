@@ -1,0 +1,32 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable"])
+
+directive @encrypted on FIELD_DEFINITION
+
+type Query {
+  user(id: ID!): User
+  users(limit: Int = 20, offset: Int = 0): [User!]!
+  account(id: ID!): Account
+  accounts(ownerId: ID!): [Account!]!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  name: String!
+  email: String! @encrypted
+  ssn: String! @encrypted
+  phone: String! @encrypted
+  address: String!
+  salary: String! @encrypted
+  department: String
+}
+
+type Account @key(fields: "id") {
+  id: ID!
+  accountNumber: String! @encrypted
+  balance: Float!
+  currency: String!
+  accountType: String!
+  ownerId: ID!
+  status: String!
+}

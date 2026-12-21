@@ -1,0 +1,52 @@
+supergraph:
+  listen: 0.0.0.0:4000
+  introspection: true
+
+cors:
+  policies:
+    - origins:
+        - "https://demobank.example"
+        - "https://*.demobank.example"
+        - "http://localhost:3000"
+        - "http://127.0.0.1:3000"
+        - "http://localhost:5050"
+        - "http://127.0.0.1:5050"
+      methods:
+        - GET
+        - POST
+        - OPTIONS
+
+health_check:
+  listen: 0.0.0.0:8088
+  enabled: true
+
+headers:
+  all:
+    request:
+      operations:
+        - propagate:
+            named: "Authorization"
+        - propagate:
+            named: "authorization"
+        - propagate:
+            named: "X-Encrypted-Session-Key"
+        - propagate:
+            named: "x-encrypted-session-key"
+        - propagate:
+            named: "APP-CODE"
+        - propagate:
+            named: "app-code"
+
+include_subgraph_errors:
+  all: true
+
+telemetry:
+  exporters:
+    metrics:
+      prometheus:
+        enabled: true
+        listen: 0.0.0.0:9090
+        path: /metrics
+
+
+

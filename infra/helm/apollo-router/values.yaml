@@ -1,0 +1,56 @@
+replicaCount: 3
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+image:
+  repository: ghcr.io/apollographql/router
+  tag: v2.16.0
+  pullPolicy: IfNotPresent
+
+coprocessor:
+  enabled: true
+  image:
+    repository: fle-coprocessor
+    tag: latest
+    pullPolicy: IfNotPresent
+  env:
+    PORT: "8081"
+    METRICS_PORT: "9091"
+    KEY_PROVIDER: "hashicorp"
+    VAULT_ADDR: "http://vault.vault.svc.cluster.local:8200"
+    VAULT_TOKEN: "root-token"
+    VAULT_NAMESPACE: ""
+    VAULT_AUTH_METHOD: "token"
+    REDIS_ADDR: "redis.apollo-system.svc.cluster.local:6379"
+    REDIS_TLS: "false"
+    DEFAULT_APP_CODE: "APP-001"
+    JWKS_URL: "http://keycloak.apollo-system.svc.cluster.local:8080/realms/demo-b2c/protocol/openid-connect/certs"
+    JWT_ISSUER: "http://keycloak.apollo-system.svc.cluster.local:8080/realms/demo-b2c"
+    GOMEMLIMIT: "220MiB"
+    GOGC: "off"
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+service:
+  type: NodePort
+  httpPort: 4000
+  nodePort: 30080
+  routerMetricsPort: 9090
+  coprocessorMetricsPort: 9091
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

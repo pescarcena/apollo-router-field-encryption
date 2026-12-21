@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Bank FLE — Demo 2: Simulador Visual Web App (Paso a Paso)</title>
+  <meta name="description" content="Simulador visual interactivo paso a paso del flujo de cifrado a nivel de campo (FLE) para audiencias técnicas y ejecutivas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="/static/css/demo2.css">
+</head>
+<body>
+  <!-- ============================================================ -->
+  <!-- HEADER -->
+  <!-- ============================================================ -->
+  <header class="header" id="header">
+    <div class="header__brand">
+      <div class="header__logo">📱</div>
+      <div>
+        <h1 class="header__title">Simulador Visual Web App</h1>
+        <p class="header__subtitle">Field-Level Encryption (FLE) — Flujo Cliente Paso a Paso</p>
+      </div>
+    </div>
+    <nav class="header__nav">
+      <a href="/" class="nav-link">🛡️ Demo 1: Escenarios y Resiliencia</a>
+      <a href="/demo2" class="nav-link nav-link--active">📱 Demo 2: Simulador Web App (Paso a Paso)</a>
+    </nav>
+    <div class="header__health" id="healthIndicators">
+      <span class="health-dot" data-component="identity_provider" title="Identity Provider">🆔 IdP</span>
+      <span class="health-dot" data-component="apollo_router" title="Apollo Router">🌐 Router</span>
+      <span class="health-dot" data-component="coprocessor" title="Coprocessor">🛡️ FLE</span>
+      <span class="health-dot" data-component="rsa_key" title="RSA Key">🔐 Vault</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- HERO / CONTROL BAR -->
+  <!-- ============================================================ -->
+  <div class="demo2-hero">
+    <div class="demo2-hero__left">
+      <div class="mode-selector">
+        <span class="mode-label">Estrategia de Llaves:</span>
+        <div class="mode-pills">
+          <button class="mode-pill mode-pill--active" id="modeSession" data-mode="session">
+            <span class="pill-icon">🔑</span>
+            <span>Clave por Sesión (Recomendado)</span>
+          </button>
+          <button class="mode-pill" id="modeRequest" data-mode="request">
+            <span class="pill-icon">⚡</span>
+            <span>Clave por Request (Efímera)</span>
+          </button>
+        </div>
+      </div>
+      <p class="mode-desc" id="modeDesc">
+        💡 <strong>Modo Sesión:</strong> La Web App descarga la llave pública RSA 1 sola vez y genera 1 llave AES para toda la sesión del usuario. Menor costo computacional y latencia &lt; 0.15ms.
+      </p>
+    </div>
+    <div class="demo2-hero__actions">
+      <button class="btn btn--play" id="btnAutoPlay">
+        <span class="btn__icon">▶️</span>
+        <span>Reproducir Flujo Automático</span>
+      </button>
+      <button class="btn btn--secondary" id="btnResetAll">
+        <span class="btn__icon">🔄</span>
+        <span>Reiniciar</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STEPPER PROGRESS BAR -->
+  <!-- ============================================================ -->
+  <div class="stepper-bar">
+    <div class="stepper-track">
+      <div class="stepper-fill" id="stepperFill" style="width: 16.66%;"></div>
+    </div>
+    <div class="stepper-nodes">
+      <div class="step-node step-node--active" data-step="1">
+        <div class="step-node__circle">1</div>
+        <div class="step-node__text">1. Descargar RSA</div>
+        <span class="step-location-tag loc-frontend">💻 Frontend</span>
+      </div>
+      <div class="step-node" data-step="2">
+        <div class="step-node__circle">2</div>
+        <div class="step-node__text">2. Generar AES</div>
+        <span class="step-location-tag loc-frontend">💻 Frontend</span>
+      </div>
+      <div class="step-node" data-step="3">
+        <div class="step-node__circle">3</div>
+        <div class="step-node__text">3. Cifrar RSA</div>
+        <span class="step-location-tag loc-frontend">💻 Frontend</span>
+      </div>
+      <div class="step-node" data-step="4">
+        <div class="step-node__circle">4</div>
+        <div class="step-node__text">4. Router GraphQL</div>
+        <span class="step-location-tag loc-network">🌐 Red / Ingress</span>
+      </div>
+      <div class="step-node" data-step="5">
+        <div class="step-node__circle">5</div>
+        <div class="step-node__text">5. Coprocessor FLE</div>
+        <span class="step-location-tag loc-backend">⚙️ Backend K8s</span>
+      </div>
+      <div class="step-node" data-step="6">
+        <div class="step-node__circle">6</div>
+        <div class="step-node__text">6. Descifrado Local</div>
+        <span class="step-location-tag loc-frontend">💻 Frontend</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MAIN STEP CARDS CONTAINER -->
+  <!-- ============================================================ -->
+  <main class="demo2-main">
+    
+    <!-- STEP 1: RSA PUBLIC KEY DOWNLOAD -->
+    <section class="step-card step-card--active" id="cardStep1" data-step="1">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 1 de 6</span>
+          <span class="location-badge location-badge--frontend">💻 FRONTEND (Navegador Web / App Cliente)</span>
+        </div>
+        <h2 class="step-title">🌐 Descarga de Llave Pública RSA del Banco</h2>
+        <p class="step-summary">La aplicación Web consulta al servidor la llave pública correspondiente a su aplicación (<code>APP-001</code>). Esta llave sirve como un "buzón ciego" para enviar la llave secreta.</p>
+      </div>
+      <div class="step-card__body">
+        <div class="step-grid">
+          <div class="step-pane">
+            <div class="pane-action-bar">
+              <button class="btn btn--primary" id="btnDownloadPubKey">
+                <span>📥 Descargar Llave Pública (GET /crypto/public-key)</span>
+              </button>
+              <span class="cache-badge" id="pubKeyCacheBadge" style="display:none;">⚡ Servido desde Cache Edge / Navegador (TTL 24h)</span>
+            </div>
+            <div class="crypto-preview" id="pubKeyPreview" style="display:none;">
+              <div class="crypto-meta">
+                <span><strong>Algoritmo:</strong> RSA-OAEP 2048-bit (SHA-256)</span>
+                <span><strong>Formato:</strong> X.509 PKIX PEM</span>
+                <span><strong>AppCode:</strong> APP-001</span>
+              </div>
+              <pre class="code-block code-block--sm" id="pubKeyPemText"></pre>
+            </div>
+          </div>
+          <div class="step-explanation">
+            <div class="info-box">
+              <h4>💡 ¿Por qué es seguro compartir la Llave Pública?</h4>
+              <p>La llave pública <strong>no es un secreto</strong>. Cualquiera puede tenerla para cifrar mensajes hacia el banco, pero <strong>únicamente el banco</strong> posee la llave privada en HashiCorp Vault para descifrarlos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--next" id="btnNext1" disabled>Siguiente: Generar Llave de Sesión ➡️</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: AES KEY GENERATION -->
+    <section class="step-card" id="cardStep2" data-step="2">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 2 de 6</span>
+          <span class="location-badge location-badge--frontend">💻 FRONTEND (Memoria RAM del Dispositivo)</span>
+        </div>
+        <h2 class="step-title">🎲 Generación de Llave Simétrica AES-256 en el Navegador</h2>
+        <p class="step-summary">La app genera localmente en memoria 32 bytes de alta entropía con el generador seguro del navegador (<code>window.crypto.getRandomValues</code>).</p>
+      </div>
+      <div class="step-card__body">
+        <div class="step-grid">
+          <div class="step-pane">
+            <div class="pane-action-bar">
+              <button class="btn btn--primary" id="btnGenAesKey">
+                <span>🎲 Generar Llave Simétrica AES-256 (32 Bytes)</span>
+              </button>
+            </div>
+            <div class="crypto-preview" id="aesKeyPreview" style="display:none;">
+              <div class="crypto-meta">
+                <span><strong>Algoritmo:</strong> AES-256 (Symmetric)</span>
+                <span><strong>Longitud:</strong> 256 bits (32 bytes)</span>
+                <span><strong>Ubicación:</strong> Memoria Volátil RAM del Navegador</span>
+              </div>
+              <div class="key-byte-grid" id="aesKeyByteGrid"></div>
+              <div class="key-hex-box">
+                <span class="hex-label">Hexadecimal:</span>
+                <code id="aesKeyHexText"></code>
+              </div>
+            </div>
+          </div>
+          <div class="step-explanation">
+            <div class="info-box">
+              <h4>🛡️ Cero Huella en Disco</h4>
+              <p>Esta llave <strong>nunca se guarda en cookies ni en LocalStorage</strong>. Solo existe en una variable en memoria de la pestaña del navegador durante la sesión activa.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--prev" id="btnPrev2">⬅️ Anterior</button>
+        <button class="btn btn--next" id="btnNext2" disabled>Siguiente: Cifrar con RSA ➡️</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: RSA-OAEP ENCRYPTION -->
+    <section class="step-card" id="cardStep3" data-step="3">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 3 de 6</span>
+          <span class="location-badge location-badge--frontend">💻 FRONTEND (Web Crypto API del Navegador)</span>
+        </div>
+        <h2 class="step-title">🔒 Cifrado Asimétrico de la Llave de Sesión (El Sobre Blindado)</h2>
+        <p class="step-summary">La Web App toma la llave AES del Paso 2 y la cifra con la Llave Pública RSA del Paso 1 usando el esquema seguro <strong>RSA-OAEP con SHA-256</strong>.</p>
+      </div>
+      <div class="step-card__body">
+        <div class="step-grid">
+          <div class="step-pane">
+            <div class="pane-action-bar">
+              <button class="btn btn--primary" id="btnEncryptSessionKey">
+                <span>🔐 Cifrar Llave con RSA-OAEP</span>
+              </button>
+            </div>
+            <div class="crypto-preview" id="encKeyPreview" style="display:none;">
+              <div class="crypto-meta">
+                <span><strong>Header HTTP resultante:</strong> <code>X-Encrypted-Session-Key</code></span>
+                <span><strong>Padding:</strong> OAEP (MGF1-SHA256)</span>
+                <span><strong>Formato:</strong> Base64 (256 bytes de ciphertext)</span>
+              </div>
+              <pre class="code-block code-block--sm" id="encKeyBase64Text"></pre>
+            </div>
+          </div>
+          <div class="step-explanation">
+            <div class="info-box">
+              <h4>📦 ¿Por qué Cifrado Híbrido?</h4>
+              <p>RSA es muy seguro para intercambiar llaves pero lento para datos masivos. AES-GCM es ultrarrápido para datos. Ciframos la llave con RSA y los datos con AES. <strong>Obtenemos lo mejor de ambos mundos</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--prev" id="btnPrev3">⬅️ Anterior</button>
+        <button class="btn btn--next" id="btnNext3" disabled>Siguiente: Enviar a Router ➡️</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: SEND REQUEST TO ROUTER -->
+    <section class="step-card" id="cardStep4" data-step="4">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 4 de 6</span>
+          <span class="location-badge location-badge--network">🌐 RED / INGRESS ➔ APOLLO ROUTER</span>
+        </div>
+        <h2 class="step-title">🚀 Envío de Petición GraphQL a Apollo Router</h2>
+        <p class="step-summary">La Web App arma la petición HTTP POST a Apollo Router incluyendo el token de usuario (JWT), el identificador de app (<code>APP-001</code>) y la llave de sesión cifrada.</p>
+      </div>
+      <div class="step-card__body">
+        <div class="step-grid">
+          <div class="step-pane">
+            <div class="pane-action-bar">
+              <button class="btn btn--primary" id="btnSendRequest">
+                <span>📤 Enviar Consulta GraphQL a Apollo Router</span>
+              </button>
+            </div>
+            <div class="crypto-preview" id="requestPreview" style="display:none;">
+              <div class="code-section">
+                <div class="code-header"><span>Cabeceras HTTP Enviadas</span></div>
+                <pre class="code-block code-block--sm" id="reqHeadersPreview"></pre>
+              </div>
+              <div class="code-section" style="margin-top: 0.5rem;">
+                <div class="code-header"><span>Query GraphQL Solicitada</span></div>
+                <pre class="code-block code-block--sm" id="reqQueryPreview"></pre>
+              </div>
+            </div>
+          </div>
+          <div class="step-explanation">
+            <div class="router-animated-diagram">
+              <div class="diag-header">
+                <span>🔄 Flujo Interno en Apollo Router</span>
+                <span class="diag-badge-live">⚡ En tiempo real</span>
+              </div>
+
+              <!-- Node 1: Client Request -->
+              <div class="diag-step diag-step--client">
+                <div class="diag-node-badge">📱 Cliente Web</div>
+                <div class="diag-node-detail">Envía Query + <code>X-Encrypted-Session-Key</code></div>
+              </div>
+
+              <div class="diag-arrow-flow">
+                <span class="diag-arrow-line"></span>
+                <span class="diag-flow-dot"></span>
+                <span class="diag-arrow-text">1. POST /graphql</span>
+              </div>
+
+              <!-- Node 2: Apollo Router -->
+              <div class="diag-step diag-step--router">
+                <div class="diag-node-badge">🌐 Apollo Router</div>
+                <div class="diag-node-detail">Enruta consulta al Subgraph correspondiente</div>
+              </div>
+
+              <div class="diag-subflow-box">
+                <!-- Subgraph interaction -->
+                <div class="diag-substep diag-substep--subgraph">
+                  <div class="diag-mini-badge">⚙️ Subgraph</div>
+                  <div class="diag-mini-detail">2. Ejecuta query y devuelve datos en claro</div>
+                </div>
+
+                <div class="diag-arrow-subflow">
+                  <span class="diag-arrow-subline"></span>
+                  <span class="diag-subflow-dot"></span>
+                  <span class="diag-subarrow-text">3. Intercepta respuesta</span>
+                </div>
+
+                <!-- Coprocessor interaction -->
+                <div class="diag-substep diag-substep--coproc">
+                  <div class="diag-mini-badge">🛡️ Coprocessor Go (Sidecar)</div>
+                  <div class="diag-mini-detail">4. Valida JWT • Abre RSA con Vault • Cifra AES-GCM</div>
+                </div>
+              </div>
+
+              <div class="diag-arrow-flow">
+                <span class="diag-arrow-line"></span>
+                <span class="diag-flow-dot"></span>
+                <span class="diag-arrow-text">5. Respuesta blindada hacia Internet</span>
+              </div>
+
+              <!-- Node 3: Encrypted Output -->
+              <div class="diag-step diag-step--output">
+                <div class="diag-node-badge">🔒 Salida Cifrada</div>
+                <div class="diag-node-detail">Solo el cliente con su llave AES puede leer los datos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--prev" id="btnPrev4">⬅️ Anterior</button>
+        <button class="btn btn--next" id="btnNext4" disabled>Siguiente: Coprocessor FLE ➡️</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: COPROCESSOR FLE INTERCEPTION -->
+    <section class="step-card" id="cardStep5" data-step="5">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 5 de 6</span>
+          <span class="location-badge location-badge--backend">⚙️ BACKEND (Kubernetes / Sidecar Coprocessor Go)</span>
+        </div>
+        <h2 class="step-title">🛡️ Intercepción y Cifrado en el Coprocesador Go</h2>
+        <p class="step-summary">El microservicio Subgraph responde con datos en texto plano. Antes de salir a internet, el Coprocesador Go intercepta el payload, valida el token JWT, recupera la llave privada de Vault y cifra solo los campos confidenciales con AES-256-GCM.</p>
+      </div>
+      <div class="step-card__body">
+        <div class="coproc-flow-visual">
+          <div class="coproc-node">
+            <div class="coproc-node__icon">⚙️ Subgraph</div>
+            <div class="coproc-node__data">Datos en Claro (email, salario, ssn)</div>
+          </div>
+          <div class="coproc-arrow">➡️</div>
+          <div class="coproc-node coproc-node--active">
+            <div class="coproc-node__icon">🛡️ Coprocessor FLE</div>
+            <div class="coproc-node__data">Valida JWT • Abre RSA con Vault • Cifra AES-GCM (0.15ms)</div>
+          </div>
+          <div class="coproc-arrow">➡️</div>
+          <div class="coproc-node">
+            <div class="coproc-node__icon">🌐 Apollo Router</div>
+            <div class="coproc-node__data">Payload Blindado hacia Internet</div>
+          </div>
+        </div>
+        <div class="crypto-preview" id="coprocPayloadPreview" style="margin-top: 1rem; display:none;">
+          <div class="code-header"><span>Payload Cifrado de Red (Lo que viaja por Internet)</span></div>
+          <pre class="code-block" id="coprocRawJson"></pre>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--prev" id="btnPrev5">⬅️ Anterior</button>
+        <button class="btn btn--next" id="btnNext5" disabled>Siguiente: Descifrado en la App ➡️</button>
+      </div>
+    </section>
+
+    <!-- STEP 6: LIVE CLIENT-SIDE DECRYPTION -->
+    <section class="step-card" id="cardStep6" data-step="6">
+      <div class="step-card__header">
+        <div class="step-meta-badges">
+          <span class="step-badge">Paso 6 de 6</span>
+          <span class="location-badge location-badge--frontend">💻 FRONTEND (Navegador Web / App Cliente)</span>
+        </div>
+        <h2 class="step-title">🔓 Recepción y Descifrado en Vivo en la App del Cliente</h2>
+        <p class="step-summary">El navegador recibe el JSON con los campos cifrados. Al contar con su llave simétrica local (del Paso 2), la app descifra instantáneamente los datos para mostrarlos en la interfaz bancaria.</p>
+      </div>
+      <div class="step-card__body">
+        <div class="decrypt-action-bar">
+          <button class="btn btn--execute" id="btnDecryptNow">
+            <span class="btn__icon">🔓</span>
+            <span>Descifrar Campos Sensibles en Mi Dispositivo</span>
+          </button>
+        </div>
+
+        <div class="dual-comparison">
+          <!-- Left: What the Network/Attacker Sees -->
+          <div class="dual-pane dual-pane--attacker">
+            <div class="dual-pane__header">
+              <span class="pane-icon">👁️</span>
+              <div>
+                <h3>Lo que ve un Atacante / Intermediario en la Red</h3>
+                <p>Cualquier router Wi-Fi, proxy corporativo o hacker solo ve ciphertext</p>
+              </div>
+            </div>
+            <pre class="code-block code-block--encrypted" id="dualEncryptedView"></pre>
+          </div>
+
+          <!-- Right: What the Legitimate User Sees -->
+          <div class="dual-pane dual-pane--user">
+            <div class="dual-pane__header">
+              <span class="pane-icon">👤</span>
+              <div>
+                <h3>Vista en la App Bancaria Demo Bank (Descifrado)</h3>
+                <p>Descifrado en tiempo real en la memoria RAM del cliente</p>
+              </div>
+            </div>
+            <div class="user-cards-container" id="userCardsContainer">
+              <div class="placeholder-text" id="userCardsPlaceholder">Presiona "Descifrar Campos Sensibles" para desbloquear los datos.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card__footer">
+        <button class="btn btn--prev" id="btnPrev6">⬅️ Anterior</button>
+        <button class="btn btn--primary" id="btnRestartDemo">🔄 Probar Otra Consulta / Usuario</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================================ -->
+  <footer class="footer">
+    <p>Demo Bank Field-Level Encryption Demo — Apollo Router + Go Coprocessor + AES-256-GCM + RSA-OAEP</p>
+  </footer>
+
+  <script src="/static/js/demo2.js"></script>
+</body>
+</html>

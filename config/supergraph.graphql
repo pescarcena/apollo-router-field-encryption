@@ -1,0 +1,66 @@
+schema
+  @link(url: "https://specs.apollo.dev/link/v1.0")
+  @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
+{
+  query: Query
+}
+
+directive @join__enumValue(graph: join__Graph!) repeatable on ENUM_VALUE
+
+directive @join__field(graph: join__Graph!, requires: join__FieldSet, provides: join__FieldSet, type: String, external: Boolean, override: String, usedOverridden: Boolean) repeatable on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+directive @join__graph(name: String!, url: String!) on ENUM_VALUE
+
+directive @join__implements(graph: join__Graph!, interface: String!) repeatable on OBJECT | INTERFACE
+
+directive @join__type(graph: join__Graph!, key: join__FieldSet, extension: Boolean = false, resolvable: Boolean = true, isInterfaceObject: Boolean = false) repeatable on OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT | SCALAR
+
+directive @join__unionMember(graph: join__Graph!, member: String!) repeatable on UNION
+
+directive @link(url: String, as: String, for: link__Purpose, import: [link__Import]) repeatable on SCHEMA
+
+directive @encrypted on FIELD_DEFINITION
+
+enum join__Graph {
+  USERS @join__graph(name: "users", url: "http://subgraph.apollo-system.svc.cluster.local:4001/graphql")
+}
+
+scalar join__FieldSet
+
+enum link__Purpose {
+  EXECUTION
+  SECURITY
+}
+
+scalar link__Import
+
+type Query
+  @join__type(graph: USERS)
+{
+  user(id: ID!): User @join__field(graph: USERS)
+  users(limit: Int = 20, offset: Int = 0): [User!]! @join__field(graph: USERS)
+  account(id: ID!): Account @join__field(graph: USERS)
+  accounts(ownerId: ID!): [Account!]! @join__field(graph: USERS)
+}
+
+type User
+  @join__type(graph: USERS, key: "id")
+{
+  id: ID!
+  name: String!
+  email: String! @encrypted
+  ssn: String! @encrypted
+  phone: String! @encrypted
+  address: String!
+  salary: String! @encrypted
+  department: String
+}
+
+type Account
+  @join__type(graph: USERS, key: "id")
+{
+  id: ID!
+  accountNumber: String! @encrypted
+  balance: Float!
+  ownerId: ID!
+}

@@ -1,0 +1,66 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Go binaries and build outputs
+bin/
+coprocessor/coprocessor-bin
+subgraph/subgraph-bin
+infra/mock-auth/mock-auth-bin
+infra/mock-auth/mock-auth
+coprocessor/coprocessor
+subgraph/subgraph
+*.test
+*.out
+*.prof
+
+# Python (Flask & FastAPI Demo Apps)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+**/.venv/
+demo/.venv/
+demo/venv/
+demo/env/
+demo/ENV/
+demo3/.venv/
+demo3/backend/__pycache__/
+.env
+.env.*
+.flaskenv
+
+# Node & Frontend (React / Vite)
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+**/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local cryptographic keys (Generated during setup)
+keys/*.pem
+keys/*.hex
+keys/*.bin
+keys/*.key
+
+# Temporary test assets and generated JWTs
+tests/k6/session_token.jwt
+tests/k6/session_key.b64
+/tmp/k6_key.bin
+/tmp/k6_key_enc.bin
+tests/k6/tokens_pool.json
+tests/k6/session_keys_pool.json

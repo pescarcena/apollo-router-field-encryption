@@ -1,0 +1,166 @@
+:root {
+  --bg-main: #070d1e;
+  --surface-card: #0d1a3a;
+  --surface-hover: #14244f;
+  --surface-glass: rgba(13, 26, 58, 0.75);
+  
+  --demo-blue: #0f4c5c;
+  --demo-blue-light: #1b998b;
+  --demo-orange: #e0a526;
+  --demo-orange-dim: #b8860b;
+  
+  --teal: #00d4b2;
+  --teal-dim: rgba(0, 212, 178, 0.15);
+  --red: #ff5252;
+  --green: #4caf50;
+  
+  --text-primary: #f0f4fc;
+  --text-secondary: #9cb3d9;
+  --text-muted: #5e7ba8;
+  
+  --border-subtle: #192e62;
+  --border-active: #1b998b;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 20px rgba(27, 153, 139, 0.25);
+  --shadow-teal: 0 0 20px rgba(0, 212, 178, 0.25);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(15, 76, 92, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(224, 165, 38, 0.08) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+input, select {
+  font-family: inherit;
+  outline: none;
+}
+
+/* Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  max-width: 1300px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* Typography Helpers */
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Security Pill */
+.security-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--teal-dim);
+  border: 1px solid rgba(0, 212, 178, 0.3);
+  color: var(--teal);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* Buttons */
+.btn-demo-primary {
+  background: linear-gradient(135deg, var(--demo-orange), #f2c14e);
+  color: #070d1e;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 15px rgba(224, 165, 38, 0.3);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-demo-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(224, 165, 38, 0.45);
+}
+
+.btn-demo-secondary {
+  background: var(--surface-hover);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-demo-secondary:hover {
+  border-color: var(--border-active);
+  background: #192d63;
+}
+
+/* Banking Cards */
+.demo-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.demo-card:hover {
+  border-color: rgba(27, 153, 139, 0.4);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

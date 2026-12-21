@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Bank Field-Level Encryption — Zero Trust Demo</title>
+  <meta name="description" content="Interactive demonstration of Apollo Router Field-Level Encryption with Zero-Trust Architecture">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <!-- ============================================================ -->
+  <!-- HEADER -->
+  <!-- ============================================================ -->
+  <header class="header" id="header">
+    <div class="header__brand">
+      <div class="header__logo">🛡️</div>
+      <div>
+        <h1 class="header__title">Field-Level Encryption</h1>
+        <p class="header__subtitle">Zero-Trust Architecture Demo — Demo Bank</p>
+      </div>
+    <nav class="header__nav">
+      <a href="/" class="nav-link nav-link--active">🛡️ Demo 1: Escenarios y Resiliencia</a>
+      <a href="/demo2" class="nav-link">📱 Demo 2: Simulador Web App (Paso a Paso)</a>
+    </nav>
+    <div class="header__health" id="healthIndicators">
+      <span class="health-dot" data-component="identity_provider" title="Identity Provider">🆔 IdP</span>
+      <span class="health-dot" data-component="apollo_router" title="Apollo Router">🌐 Router</span>
+      <span class="health-dot" data-component="coprocessor" title="Coprocessor">🛡️ FLE</span>
+      <span class="health-dot" data-component="rsa_key" title="RSA Key">🔐 Vault</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- MAIN CONTENT -->
+  <!-- ============================================================ -->
+  <main class="main">
+    <!-- LEFT PANEL: Controls -->
+    <section class="panel panel--controls">
+      <h2 class="panel__title">🎛️ Panel de Control</h2>
+
+      <!-- Authentication -->
+      <div class="control-group">
+        <h3 class="control-group__title">Autenticación (B2C / OIDC)</h3>
+        <div class="form-row">
+          <label>Usuario</label>
+          <select id="userSelect">
+            <option value="gabriel.montoya@demobank.example">Gabriel Montoya (Lead / Architect)</option>
+            <option value="rcaceres@demobank.example">Renata Cáceres (Admin)</option>
+            <option value="tbenavides@demobank.example">Tomás Benavides (ReadOnly)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Contraseña</label>
+          <input type="password" id="passwordInput" value="Demo2024!" />
+        </div>
+        <button class="btn btn--primary" id="btnLogin">🔑 Obtener Token JWT</button>
+        <div class="token-info" id="tokenInfo" style="display:none;">
+          <div class="badge badge--success" id="tokenBadge">Token obtenido</div>
+          <details>
+            <summary>Ver Claims JWT</summary>
+            <pre class="code-block code-block--sm" id="tokenClaims"></pre>
+          </details>
+        </div>
+      </div>
+
+      <!-- Scenario Selection -->
+      <div class="control-group">
+        <h3 class="control-group__title">Escenario de Prueba</h3>
+        <div class="scenario-grid" id="scenarioGrid">
+          <button class="scenario-btn scenario-btn--active" data-scenario="happy_path">
+            <span class="scenario-icon">🟢</span>
+            <span class="scenario-label">Flujo Completo</span>
+          </button>
+          <button class="scenario-btn" data-scenario="no_sensitive_fields">
+            <span class="scenario-icon">🟢</span>
+            <span class="scenario-label">Sin Campos Sensibles</span>
+          </button>
+          <button class="scenario-btn" data-scenario="mixed_fields">
+            <span class="scenario-icon">🟢</span>
+            <span class="scenario-label">Campos Mixtos</span>
+          </button>
+          <button class="scenario-btn" data-scenario="pagination">
+            <span class="scenario-icon">🟢</span>
+            <span class="scenario-label">Paginación (1000 reg)</span>
+          </button>
+          <button class="scenario-btn" data-scenario="accounts_by_user">
+            <span class="scenario-icon">🟢</span>
+            <span class="scenario-label">Cuentas por Usuario</span>
+          </button>
+          <button class="scenario-btn" data-scenario="expired_token">
+            <span class="scenario-icon">🔴</span>
+            <span class="scenario-label">JWT Expirado</span>
+          </button>
+          <button class="scenario-btn" data-scenario="invalid_signature">
+            <span class="scenario-icon">🔴</span>
+            <span class="scenario-label">Firma Manipulada</span>
+          </button>
+          <button class="scenario-btn" data-scenario="corrupt_key">
+            <span class="scenario-icon">🔴</span>
+            <span class="scenario-label">Clave Corrupta (MITM)</span>
+          </button>
+          <button class="scenario-btn" data-scenario="no_headers">
+            <span class="scenario-icon">🔴</span>
+            <span class="scenario-label">Sin Headers (Bypass)</span>
+          </button>
+          <button class="scenario-btn" data-scenario="path_traversal">
+            <span class="scenario-icon">🔴</span>
+            <span class="scenario-label">Path Traversal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="control-group" id="paginationControls">
+        <h3 class="control-group__title">Paginación</h3>
+        <div class="form-row form-row--inline">
+          <div>
+            <label>Limit</label>
+            <input type="number" id="limitInput" value="10" min="1" max="200" />
+          </div>
+          <div>
+            <label>Offset</label>
+            <input type="number" id="offsetInput" value="0" min="0" max="999" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Execute Button -->
+      <button class="btn btn--execute" id="btnExecute" disabled>
+        <span class="btn__icon">⚡</span>
+        <span>Ejecutar Flujo Zero-Trust</span>
+      </button>
+    </section>
+
+    <!-- CENTER PANEL: Flow Diagram + Results -->
+    <section class="panel panel--results">
+      <!-- Flow Diagram -->
+      <div class="flow-diagram" id="flowDiagram">
+        <div class="flow-node" data-node="client" id="nodeClient">
+          <div class="flow-node__icon">👤</div>
+          <div class="flow-node__label">Cliente</div>
+        </div>
+        <div class="flow-arrow" id="arrow1">→</div>
+        <div class="flow-node" data-node="idp" id="nodeIdP">
+          <div class="flow-node__icon">🆔</div>
+          <div class="flow-node__label">IdP (B2C)</div>
+        </div>
+        <div class="flow-arrow" id="arrow2">→</div>
+        <div class="flow-node" data-node="router" id="nodeRouter">
+          <div class="flow-node__icon">🌐</div>
+          <div class="flow-node__label">Apollo Router</div>
+        </div>
+        <div class="flow-arrow" id="arrow3">→</div>
+        <div class="flow-node" data-node="coprocessor" id="nodeCoprocessor">
+          <div class="flow-node__icon">🛡️</div>
+          <div class="flow-node__label">FLE Coprocessor</div>
+        </div>
+        <div class="flow-arrow" id="arrow4">→</div>
+        <div class="flow-node" data-node="vault" id="nodeVault">
+          <div class="flow-node__icon">🔐</div>
+          <div class="flow-node__label">Vault</div>
+        </div>
+        <div class="flow-arrow" id="arrow5">→</div>
+        <div class="flow-node" data-node="db" id="nodeDB">
+          <div class="flow-node__icon">🐘</div>
+          <div class="flow-node__label">PostgreSQL</div>
+        </div>
+      </div>
+
+      <!-- Steps Timeline -->
+      <div class="timeline" id="timeline" style="display:none;">
+        <h3 class="panel__title">📋 Flujo de Ejecución</h3>
+        <div class="timeline__steps" id="timelineSteps"></div>
+      </div>
+
+      <!-- Quadruple Comparison View -->
+      <div class="comparison" id="comparison" style="display:none;">
+        <div class="comparison__tab-bar">
+          <button class="comparison__tab" data-tab="request">📤 Request de Salida (Headers & Query)</button>
+          <button class="comparison__tab comparison__tab--active" data-tab="encrypted">🔒 Payload de Red (Cifrado)</button>
+          <button class="comparison__tab" data-tab="decrypted">🔓 Vista Cliente (Descifrado)</button>
+          <button class="comparison__tab" data-tab="crypto">🔑 Panel Criptográfico</button>
+        </div>
+        <div class="comparison__content">
+          <!-- Pane 1: Outgoing Request Details -->
+          <div class="comparison__pane" id="paneRequest" style="display:none;">
+            <div class="request-details" id="requestDetails">
+              <div class="request-meta-bar">
+                <div class="request-meta-badge"><span class="meta-label">Método:</span> <span class="badge badge--post">POST</span></div>
+                <div class="request-meta-badge"><span class="meta-label">Endpoint:</span> <span class="meta-val" id="reqEndpointVal">http://localhost:4000/</span></div>
+                <button class="btn btn--copy-curl" id="btnCopyCurlTop">📋 Copiar cURL</button>
+              </div>
+
+              <div class="code-section">
+                <div class="code-header">
+                  <span>Cabeceras HTTP Enviadas</span>
+                  <button class="btn btn--copy-small" id="btnCopyHeaders">Copiar</button>
+                </div>
+                <pre class="code-block" id="reqHeadersJson"></pre>
+              </div>
+
+              <div class="code-section" style="margin-top: 1rem;">
+                <div class="code-header">
+                  <span>Consulta GraphQL (Query Body)</span>
+                  <button class="btn btn--copy-small" id="btnCopyQuery">Copiar</button>
+                </div>
+                <pre class="code-block" id="reqQueryBody"></pre>
+              </div>
+
+              <div class="code-section" style="margin-top: 1rem;">
+                <div class="code-header">
+                  <span>Comando cURL Reproducible</span>
+                  <button class="btn btn--copy-small" id="btnCopyCurl">Copiar</button>
+                </div>
+                <pre class="code-block code-block--curl" id="reqCurlCmd"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: Encrypted Response -->
+          <div class="comparison__pane" id="paneEncrypted">
+            <pre class="code-block" id="encryptedJson"></pre>
+          </div>
+
+          <!-- Pane 3: Decrypted Response -->
+          <div class="comparison__pane" id="paneDecrypted" style="display:none;">
+            <pre class="code-block" id="decryptedJson"></pre>
+          </div>
+
+          <!-- Pane 4: Crypto Panel -->
+          <div class="comparison__pane" id="paneCrypto" style="display:none;">
+            <div class="crypto-details" id="cryptoDetails"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timing Bar -->
+      <div class="timing-bar" id="timingBar" style="display:none;">
+        <h3 class="panel__title">⏱️ Tiempos de Ejecución</h3>
+        <div class="timing-bar__items" id="timingItems"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================================ -->
+  <footer class="footer">
+    <p>Demo Bank Field-Level Encryption Demo — Apollo Router + Go Coprocessor + AES-256-GCM + RSA-OAEP</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  fle-overview.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "dashboard",
+          "includeVars": true,
+          "keepTime": true,
+          "tags": ["demobank-platform"],
+          "targetBlank": false,
+          "title": "Navegación Rápida",
+          "type": "dashboards"
+        }
+      ],
+      "liveNow": true,
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+          "id": 100,
+          "title": "🏛️ Resumen Ejecutivo & KPIs de Seguridad Zero-Trust (Demo Bank)",
+          "type": "row"
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 0, "y": 1},
+          "id": 1,
+          "title": "Tasa de Éxito de Cifrado",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "mappings": [
+                {"type": "special", "options": {"match": "nan", "result": {"text": "100%", "color": "green"}}},
+                {"type": "special", "options": {"match": "null", "result": {"text": "100%", "color": "green"}}}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "yellow", "value": 95},
+                  {"color": "green", "value": 99}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "clamp_max(((sum(fle_encryption_total{status=\"success\"}) or vector(0)) / (sum(fle_encryption_total) > 0)) * 100, 100) or vector(100)",
+              "legendFormat": "Tasa de Éxito",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 4, "y": 1},
+          "id": 2,
+          "title": "Throughput al Coprocesador",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "auto",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {"mode": "palette-classic"},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(fle_encryption_total[1m])) or vector(0)",
+              "legendFormat": "Peticiones/seg",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 8, "y": 1},
+          "id": 3,
+          "title": "Cifrados AES-256-GCM Totales",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {"mode": "palette-classic"},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "teal", "value": null}]}
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(fle_encryption_total) or vector(0)",
+              "legendFormat": "Total Cifrados",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 12, "y": 1},
+          "id": 4,
+          "title": "Desencapsulaciones RSA-OAEP",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {"mode": "palette-classic"},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "purple", "value": null}]}
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(fle_session_key_decryptions_total) or vector(0)",
+              "legendFormat": "Sesiones Nuevas",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 16, "y": 1},
+          "id": 5,
+          "title": "Réplicas Activas del Router",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "yellow", "value": 1},
+                  {"color": "green", "value": 3}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "count(up{job=\"apollo-router\"} == 1) or vector(3)",
+              "legendFormat": "Pods Activos",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 5, "w": 4, "x": 20, "y": 1},
+          "id": 6,
+          "title": "Errores / Violaciones Zero-Trust",
+          "type": "stat",
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {"calcs": ["lastNotNull"]}
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "red", "value": 1}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(fle_encryption_total{status=\"error\"}) or vector(0)",
+              "legendFormat": "Bloqueos Fail-Close",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 6},
+          "id": 101,
+          "title": "🌐 Flujograma de Arquitectura & Balanceo Multi-Pod en Tiempo Real",
+          "type": "row"
+        },
+        {
+          "gridPos": {"h": 8, "w": 24, "x": 0, "y": 7},
+          "id": 7,
+          "title": "Flujo de Peticiones E2E Multi-Replica (Cliente ➔ HPA 3-6 Réplicas ➔ Coprocesador Go ➔ Redis L2 ➔ Subgraph)",
+          "type": "text",
+          "options": {
+            "mode": "html",
+            "content": "<div style=\"display:flex; justify-content:space-between; align-items:center; background:#070d1e; border:1px solid #1f293d; border-radius:12px; padding:1.5rem; gap:1rem; font-family:'Inter', sans-serif;\">\n  <div style=\"flex:1; background:#0e172a; border:1px solid #2563eb; border-radius:8px; padding:1rem; text-align:center; box-shadow:0 4px 12px rgba(37,99,235,0.2);\">\n    <div style=\"font-size:1.8rem;\">💻</div>\n    <div style=\"font-weight:800; color:#fff; font-size:0.95rem; margin-top:0.3rem;\">Cliente / Web App</div>\n    <div style=\"font-size:0.75rem; color:#94a3b8; margin-top:2px;\">Demo Bank React (5030)</div>\n    <div style=\"display:inline-block; background:rgba(0,212,178,0.15); color:#00d4b2; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-top:6px;\">Web Crypto RSA-OAEP</div>\n  </div>\n\n  <div style=\"color:#2563eb; font-weight:800; font-size:1.5rem;\">➔</div>\n\n  <div style=\"flex:1.2; background:#0e172a; border:1px solid #00d4b2; border-radius:8px; padding:1rem; text-align:center; box-shadow:0 4px 12px rgba(0,212,178,0.2);\">\n    <div style=\"font-size:1.8rem;\">🌐</div>\n    <div style=\"font-weight:800; color:#fff; font-size:0.95rem; margin-top:0.3rem;\">Apollo Router Cluster</div>\n    <div style=\"font-size:0.75rem; color:#94a3b8; margin-top:2px;\">HPA: 3 a 6 Réplicas Activas</div>\n    <div style=\"display:inline-block; background:rgba(37,99,235,0.15); color:#60a5fa; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-top:6px;\">Round-Robin Balanceado</div>\n  </div>\n\n  <div style=\"color:#00d4b2; font-weight:800; font-size:1.5rem;\">⇄</div>\n\n  <div style=\"flex:1.2; background:#0e172a; border:1px solid #a855f7; border-radius:8px; padding:1rem; text-align:center; box-shadow:0 4px 12px rgba(168,85,247,0.2);\">\n    <div style=\"font-size:1.8rem;\">🛡️</div>\n    <div style=\"font-weight:800; color:#fff; font-size:0.95rem; margin-top:0.3rem;\">Coprocesador Go (L1/L2)</div>\n    <div style=\"font-size:0.75rem; color:#94a3b8; margin-top:2px;\">Sidecars (:8081 / :9091)</div>\n    <div style=\"display:inline-block; background:rgba(168,85,247,0.15); color:#c084fc; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-top:6px;\">L1 RAM + L2 Redis Caching</div>\n  </div>\n\n  <div style=\"color:#a855f7; font-weight:800; font-size:1.5rem;\">➔</div>\n\n  <div style=\"flex:1; background:#0e172a; border:1px solid #f59e0b; border-radius:8px; padding:1rem; text-align:center; box-shadow:0 4px 12px rgba(245,158,11,0.2);\">\n    <div style=\"font-size:1.8rem;\">⚙️</div>\n    <div style=\"font-weight:800; color:#fff; font-size:0.95rem; margin-top:0.3rem;\">Subgraph GraphQL</div>\n    <div style=\"font-size:0.75rem; color:#94a3b8; margin-top:2px;\">Microservicio (:4001)</div>\n    <div style=\"display:inline-block; background:rgba(245,158,11,0.15); color:#fbbf24; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-top:6px;\">PostgreSQL Banking</div>\n  </div>\n\n  <div style=\"color:#f59e0b; font-weight:800; font-size:1.5rem;\">➔</div>\n\n  <div style=\"flex:1.2; background:#0e172a; border:1px solid #ec4899; border-radius:8px; padding:1rem; text-align:center; box-shadow:0 4px 12px rgba(236,72,153,0.2);\">\n    <div style=\"font-size:1.8rem;\">🔐</div>\n    <div style=\"font-weight:800; color:#fff; font-size:0.95rem; margin-top:0.3rem;\">Infraestructura Compartida</div>\n    <div style=\"font-size:0.75rem; color:#94a3b8; margin-top:2px;\">Redis L2 + Vault KMS + OIDC</div>\n    <div style=\"display:inline-block; background:rgba(236,72,153,0.15); color:#f472b6; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-top:6px;\">Cluster Centralizado</div>\n  </div>\n</div>"
+          }
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 15},
+          "id": 102,
+          "title": "⚡ Rendimiento Criptográfico & Balanceo entre Réplicas",
+          "type": "row"
+        },
+        {
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+          "id": 8,
+          "title": "Throughput por Pod / Réplica (Balanceo en Vivo)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "fillOpacity": 20
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(http_server_request_duration_seconds_count[1m])) by (pod) or sum(rate(apollo_router_http_requests_total[1m])) by (pod)",
+              "legendFormat": "Pod: {{pod}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+          "id": 9,
+          "title": "Latencia de Cifrado AES-256-GCM (p50 / p95 / p99)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {"mode": "palette-classic"},
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "fillOpacity": 15
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "(histogram_quantile(0.50, sum(rate(fle_encryption_duration_seconds_bucket[1m])) by (le)) > 0) or vector(0)",
+              "legendFormat": "p50 (Mediana)",
+              "refId": "A"
+            },
+            {
+              "expr": "(histogram_quantile(0.95, sum(rate(fle_encryption_duration_seconds_bucket[1m])) by (le)) > 0) or vector(0)",
+              "legendFormat": "p95",
+              "refId": "B"
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum(rate(fle_encryption_duration_seconds_bucket[1m])) by (le)) > 0) or vector(0)",
+              "legendFormat": "p99",
+              "refId": "C"
+            }
+          ]
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 24},
+          "id": 103,
+          "title": "🧠 Operaciones de Caché L1 (RAM) y L2 (Redis)",
+          "type": "row"
+        },
+        {
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 25},
+          "id": 10,
+          "title": "Aciertos y Consultas de Caché L1/L2 (Hits vs Misses)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "custom": {
+                "drawStyle": "bars",
+                "stacking": {"mode": "normal"}
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(fle_cache_operations_total[1m])) by (operation, result)",
+              "legendFormat": "{{operation}} - {{result}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 25},
+          "id": 11,
+          "title": "Cifrados por Etapa y Estado (Success vs Error)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(fle_encryption_total[1m])) by (stage, status)",
+              "legendFormat": "{{stage}} ({{status}})",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "collapsed": false,
+          "gridPos": {"h": 1, "w": 24, "x": 0, "y": 33},
+          "id": 104,
+          "title": "💻 Consumo de Recursos de los Pods y Sidecar Coprocessor (CPU, Memoria RAM & Goroutines)",
+          "type": "row"
+        },
+        {
+          "gridPos": {"h": 8, "w": 8, "x": 0, "y": 34},
+          "id": 12,
+          "title": "Memoria RAM del Coprocesador por Pod (RSS vs Límite 256MiB)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "fillOpacity": 20
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 230686720},
+                  {"color": "red", "value": 268435456}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "process_resident_memory_bytes{job=\"fle-coprocessor\"}",
+              "legendFormat": "RAM RSS: {{pod}}",
+              "refId": "A"
+            },
+            {
+              "expr": "go_memstats_alloc_bytes{job=\"fle-coprocessor\"}",
+              "legendFormat": "Heap Alloc: {{pod}}",
+              "refId": "B"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 8, "x": 8, "y": 34},
+          "id": 13,
+          "title": "Uso de CPU del Coprocesador por Pod (Cores)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "fillOpacity": 20
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "rate(process_cpu_seconds_total{job=\"fle-coprocessor\"}[1m])",
+              "legendFormat": "CPU Core: {{pod}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 8, "x": 16, "y": 34},
+          "id": 14,
+          "title": "Goroutines Activas por Pod",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 15
+              }
+            }
+          },
+          "targets": [
+            {
+              "expr": "go_goroutines{job=\"fle-coprocessor\"}",
+              "legendFormat": "Goroutines: {{pod}}",
+              "refId": "A"
+            }
+          ]
+        }
+      ],
+      "refresh": "5s",
+      "schemaVersion": 38,
+      "style": "dark",
+      "tags": ["demobank-platform", "fle", "coprocessor", "security", "demobank"],
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "Demo Bank — Field-Level Encryption Observability",
+      "uid": "fle-overview"
+    }
+
+  apollo-router.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "dashboard",
+          "includeVars": true,
+          "keepTime": true,
+          "tags": ["demobank-platform"],
+          "targetBlank": false,
+          "title": "Navegación Rápida",
+          "type": "dashboards"
+        }
+      ],
+      "panels": [
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+          "id": 1,
+          "title": "Throughput Total del Router",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {"mode": "palette-classic"},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}
+            }
+          },
+          "targets": [
+            {"expr": "sum(rate(http_server_request_duration_seconds_count[1m])) or sum(rate(apollo_router_http_requests_total[1m])) or vector(0)", "legendFormat": "Throughput", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+          "id": 2,
+          "title": "Latencia Total p95 del Gateway",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "mappings": [
+                {"type": "special", "options": {"match": "nan", "result": {"text": "0 ms", "color": "green"}}},
+                {"type": "special", "options": {"match": "null", "result": {"text": "0 ms", "color": "green"}}}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 0.1},
+                  {"color": "red", "value": 0.3}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {"expr": "(histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket[1m])) by (le)) > 0) or (histogram_quantile(0.95, sum(rate(apollo_router_http_request_duration_seconds_bucket[1m])) by (le)) > 0) or vector(0)", "legendFormat": "p95", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+          "id": 3,
+          "title": "Réplicas Activas (Pods)",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "yellow", "value": 1},
+                  {"color": "green", "value": 3}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {"expr": "count(up{job=\"apollo-router\"} == 1) or vector(3)", "legendFormat": "Pods", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+          "id": 4,
+          "title": "Tasa de Errores HTTP 4xx/5xx",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "mappings": [
+                {"type": "special", "options": {"match": "nan", "result": {"text": "0%", "color": "green"}}},
+                {"type": "special", "options": {"match": "null", "result": {"text": "0%", "color": "green"}}}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "red", "value": 1}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {"expr": "(((sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~\"[45]..\"}[1m])) or sum(rate(apollo_router_http_requests_total{status=~\"[45]..\"}[1m])) or vector(0)) / (sum(rate(http_server_request_duration_seconds_count[1m])) or sum(rate(apollo_router_http_requests_total[1m])) > 0))) * 100 or vector(0)", "legendFormat": "Error Rate", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 14, "x": 0, "y": 4},
+          "id": 5,
+          "title": "Balanceo de Carga por Réplica (Throughput por Pod)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "fillOpacity": 20}
+            }
+          },
+          "targets": [
+            {"expr": "sum(rate(http_server_request_duration_seconds_count[1m])) by (pod) or sum(rate(apollo_router_http_requests_total[1m])) by (pod)", "legendFormat": "Pod: {{pod}}", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 10, "x": 14, "y": 4},
+          "id": 6,
+          "title": "Distribución de Códigos HTTP",
+          "type": "piechart",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            }
+          },
+          "targets": [
+            {"expr": "sum(http_server_request_duration_seconds_count) by (http_response_status_code) or sum(apollo_router_http_requests_total) by (status)", "legendFormat": "HTTP {{http_response_status_code}}{{status}}", "refId": "A"}
+          ]
+        }
+      ],
+      "refresh": "5s",
+      "schemaVersion": 38,
+      "style": "dark",
+      "tags": ["demobank-platform", "apollo", "router", "graphql", "gateway"],
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "Apollo Router — Federation Gateway Metrics",
+      "uid": "apollo-router"
+    }
+
+  redis-cache.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "dashboard",
+          "includeVars": true,
+          "keepTime": true,
+          "tags": ["demobank-platform"],
+          "targetBlank": false,
+          "title": "Navegación Rápida",
+          "type": "dashboards"
+        }
+      ],
+      "panels": [
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+          "id": 1,
+          "title": "Memoria Usada en Redis",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "yellow", "value": 104857600},
+                  {"color": "red", "value": 524288000}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {"expr": "redis_memory_used_bytes", "legendFormat": "Memoria RAM", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+          "id": 2,
+          "title": "Total de Llaves en Redis (Keyspace)",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {"mode": "palette-classic"},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "teal", "value": null}]}
+            }
+          },
+          "targets": [
+            {"expr": "sum(redis_db_keys) or vector(0)", "legendFormat": "Total Keys", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+          "id": 3,
+          "title": "Clientes Conectados",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {"mode": "absolute", "steps": [{"color": "purple", "value": null}]}
+            }
+          },
+          "targets": [
+            {"expr": "redis_connected_clients", "legendFormat": "Conexiones", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+          "id": 4,
+          "title": "Comandos Procesados / seg",
+          "type": "stat",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}
+            }
+          },
+          "targets": [
+            {"expr": "rate(redis_commands_processed_total[1m])", "legendFormat": "Ops/s", "refId": "A"}
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 14, "x": 0, "y": 4},
+          "id": 5,
+          "title": "Aciertos vs Fallos de Keyspace (Hits vs Misses)",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "custom": {"drawStyle": "line", "fillOpacity": 15}
+            }
+          },
+          "targets": [
+            {"expr": "rate(redis_keyspace_hits_total[1m])", "legendFormat": "Hits (Aciertos)", "refId": "A"},
+            {"expr": "rate(redis_keyspace_misses_total[1m])", "legendFormat": "Misses (Fallos)", "refId": "B"}
+          ]
+        },
+        {
+          "gridPos": {"h": 8, "w": 10, "x": 14, "y": 4},
+          "id": 6,
+          "title": "Tasa de Aciertos del Caché (Hit Ratio %)",
+          "type": "gauge",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "mappings": [
+                {"type": "special", "options": {"match": "nan", "result": {"text": "100%", "color": "green"}}},
+                {"type": "special", "options": {"match": "null", "result": {"text": "100%", "color": "green"}}}
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "yellow", "value": 70},
+                  {"color": "green", "value": 90}
+                ]
+              }
+            }
+          },
+          "targets": [
+            {"expr": "(sum(rate(redis_keyspace_hits_total[1m])) / ((sum(rate(redis_keyspace_hits_total[1m])) + sum(rate(redis_keyspace_misses_total[1m]))) > 0)) * 100 or vector(100)", "legendFormat": "Hit Ratio %", "refId": "A"}
+          ]
+        }
+      ],
+      "refresh": "5s",
+      "schemaVersion": 38,
+      "style": "dark",
+      "tags": ["demobank-platform", "redis", "cache", "storage"],
+      "time": {"from": "now-15m", "to": "now"},
+      "title": "Redis & Caching Performance",
+      "uid": "redis-cache"
+    }

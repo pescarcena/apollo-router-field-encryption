@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: subgraph
+  namespace: apollo-system
+  labels:
+    app: subgraph
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: subgraph
+  template:
+    metadata:
+      labels:
+        app: subgraph
+    spec:
+      containers:
+        - name: subgraph
+          image: apollo-subgraph:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4001
+              name: http
+          env:
+            - name: PORT
+              value: "4001"
+            - name: DATABASE_URL
+              value: "postgres://demo_app:demo-secure-2024@postgres.apollo-system.svc.cluster.local:5432/demo_banking?sslmode=disable"
+            - name: COPROCESSOR_URL
+              value: "http://apollo-router.apollo-system.svc.cluster.local:8081"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4001
+            initialDelaySeconds: 2
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: subgraph
+  namespace: apollo-system
+  labels:
+    app: subgraph
+spec:
+  ports:
+    - port: 4001
+      targetPort: 4001
+      name: http
+  selector:
+    app: subgraph

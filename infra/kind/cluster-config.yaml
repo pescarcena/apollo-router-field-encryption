@@ -1,0 +1,34 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 4000
+        protocol: TCP
+      - containerPort: 30200
+        hostPort: 8200
+        protocol: TCP
+      - containerPort: 30379
+        hostPort: 6379
+        protocol: TCP
+      - containerPort: 30090
+        hostPort: 9090
+        protocol: TCP
+      - containerPort: 30300
+        hostPort: 3000
+        protocol: TCP
+      - containerPort: 30091
+        hostPort: 9091
+        protocol: TCP
+      - containerPort: 30092
+        hostPort: 9092
+        protocol: TCP
+  - role: worker
+  - role: worker

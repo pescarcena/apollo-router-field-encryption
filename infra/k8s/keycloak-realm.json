@@ -1,0 +1,150 @@
+{
+  "realm": "demo-b2c",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionMaxLifespan": 1800,
+  "roles": {
+    "realm": [
+      { "name": "user", "description": "Standard user" },
+      { "name": "analyst", "description": "Data analyst" },
+      { "name": "admin", "description": "Administrator" },
+      { "name": "readonly", "description": "Read-only access" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "demo-banking-app",
+      "name": "Demo Bank App",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost:5000/*", "http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:5000", "http://localhost:3000"],
+      "defaultClientScopes": ["openid", "profile", "email"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "app_code",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "app_code",
+            "claim.value": "APP-001",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "tfp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "tfp",
+            "claim.value": "B2C_1_SignIn",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "apollo-router",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm_roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "demo-service-client",
+      "name": "Demo Service Client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "demo-service-secret-2024",
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": false,
+      "defaultClientScopes": ["openid"],
+      "protocolMappers": [
+        {
+          "name": "app_code",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "app_code",
+            "claim.value": "APP-001",
+            "jsonType.label": "String",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "apollo-router",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "gabriel.montoya@demobank.example",
+      "email": "gabriel.montoya@demobank.example",
+      "firstName": "Gabriel",
+      "lastName": "Montoya",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Demo2024!", "temporary": false }],
+      "realmRoles": ["user", "analyst", "admin"]
+    },
+    {
+      "username": "rcaceres@demobank.example",
+      "email": "rcaceres@demobank.example",
+      "firstName": "Renata",
+      "lastName": "Cáceres",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Demo2024!", "temporary": false }],
+      "realmRoles": ["user", "admin"]
+    },
+    {
+      "username": "tbenavides@demobank.example",
+      "email": "tbenavides@demobank.example",
+      "firstName": "Tomás",
+      "lastName": "Benavides",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Demo2024!", "temporary": false }],
+      "realmRoles": ["user", "readonly"]
+    }
+  ]
+}
