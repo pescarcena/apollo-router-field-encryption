@@ -64,3 +64,17 @@ tests/k6/session_key.b64
 /tmp/k6_key_enc.bin
 tests/k6/tokens_pool.json
 tests/k6/session_keys_pool.json
+
+# AI assistants (local tooling, never committed)
+.claude/
+.agents/
+.agent/
+.agentskills/
+.skills/
+.cursor/
+.codex/
+.gemini/
+.antigravity/
+.windsurf/
+.aider*
+skills-lock.json
